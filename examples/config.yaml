@@ -1,0 +1,31 @@
+# Example: two chains with very different block times. The lag budget is
+# the staleness clients accept (about 30 s here) divided by the block time,
+# so the numbers differ per chain even though the intent is the same.
+listen: ":8545"
+metrics_listen: ":9090"
+
+chains:
+  - name: ethereum              # ~12 s blocks
+    request_timeout: 10s
+    max_attempts: 2
+    health:
+      interval: 5s
+      timeout: 2s
+      max_head_lag_blocks: 3    # ~36 s
+      fail_threshold: 2
+      recover_threshold: 2
+    upstreams:
+      - name: publicnode
+        url: https://ethereum-rpc.publicnode.com
+      - name: drpc
+        url: https://eth.drpc.org
+
+  - name: arbitrum              # ~0.25 s blocks
+    health:
+      interval: 2s
+      max_head_lag_blocks: 120  # ~30 s
+    upstreams:
+      - name: arbitrum-public
+        url: https://arb1.arbitrum.io/rpc
+      - name: publicnode
+        url: https://arbitrum-one-rpc.publicnode.com
