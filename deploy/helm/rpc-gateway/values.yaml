@@ -1,0 +1,47 @@
+replicaCount: 2
+
+image:
+  repository: ghcr.io/jayanth1308/rpc-gateway
+  tag: ""            # defaults to the chart appVersion
+  pullPolicy: IfNotPresent
+
+# Provider API keys. Reference them in config as ${NAME}; they are read from
+# this existing Secret as environment variables and never land in the ConfigMap.
+existingSecret: ""
+
+# The gateway config (see examples/config.yaml in the repo).
+config:
+  listen: ":8545"
+  metrics_listen: ":9090"
+  chains:
+    - name: ethereum
+      health:
+        max_head_lag_blocks: 3
+      upstreams:
+        - name: publicnode
+          url: https://ethereum-rpc.publicnode.com
+        - name: drpc
+          url: https://eth.drpc.org
+
+service:
+  type: ClusterIP
+  port: 8545
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 256Mi
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+serviceMonitor:
+  enabled: false     # needs the Prometheus Operator CRDs
+  interval: 15s
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

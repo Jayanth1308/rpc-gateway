@@ -1,0 +1,6 @@
+apiVersion: v2
+name: rpc-gateway
+description: Health-aware JSON-RPC gateway in front of several blockchain RPC providers
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

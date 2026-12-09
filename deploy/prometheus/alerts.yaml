@@ -1,0 +1,37 @@
+groups:
+  - name: rpc-gateway
+    rules:
+      - alert: RPCChainNoHealthyUpstream
+        expr: rpcgw_chain_healthy_upstreams == 0
+        for: 1m
+        labels:
+          severity: page
+        annotations:
+          summary: "{{ $labels.chain }}: every RPC provider is out of rotation"
+          description: "Requests for {{ $labels.chain }} are returning 503. Check /status for each provider's last error."
+
+      - alert: RPCChainSingleUpstream
+        expr: rpcgw_chain_healthy_upstreams == 1
+        for: 15m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "{{ $labels.chain }} is running on one provider with no failover"
+
+      - alert: RPCUpstreamOutOfRotation
+        expr: rpcgw_upstream_healthy == 0
+        for: 10m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "{{ $labels.chain }}/{{ $labels.upstream }} has been out of rotation for 10 minutes"
+
+      - alert: RPCHighRetryRate
+        expr: |
+          sum by (chain) (rate(rpcgw_retries_total[5m]))
+            / sum by (chain) (rate(rpcgw_requests_total[5m])) > 0.05
+        for: 10m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "{{ $labels.chain }}: over 5% of requests needed a retry"
